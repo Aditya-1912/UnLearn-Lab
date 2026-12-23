@@ -48,3 +48,8 @@
 
 - From bdfc430 regenerated the notebook and ran `python scripts/build_notebook.py --check`, `python scripts/check_notebook.py`, `python scripts/run.py --profile smoke --output runs/release`, then imported the paired ZIP and checksum using scripts/ingest_results.py. Accepted seed 0 run 82f7ac072f1b4493b35f3a0b00029937, seven method records, three probes and both audits. Synthetic examples only. Source digest 8c7220f491aeeff2fc396758d5f7d8dbbea2c83497051bc4463705ab8a7216b3.
 - Reviewed safe dashboard metadata and artifacts before staging. `python -m pytest -q` passed 25 tests in 38.59 s CPU, 14 Matplotlib/Pyparsing deprecation warnings. `python -m pip check` clean. Added handoff, README and deployment instructions. No external services or GPU sessions started.
+
+## 10 · Research report and portfolio
+
+- Documented methods, verified primary references, budget estimates, limitations, three explanations, 18 interview questions and three implementation-backed résumé bullets. Added a bundle and ZIP creation script with offline clone and file comparisons.
+- The release UI rerun found the previous server still occupying 8501. Stopped the project-owned process and checked the final imported results on 127.0.0.1:8502. Health ok and six Chromium navigation checks passed. Earlier browser still attached to the retired instance timed out. The fresh browser completed. `ruff check src scripts tests pages app.py` and compileall passed. No GPU usage.
