@@ -43,3 +43,8 @@
 
 - Added integrity checks for historical SISA boundaries, frozen settings, cached reference predictions, ROC area, FPR resolution and selection provenance. Added pilot OOM accounting, ROC figure, pilot table and detailed statistical bounds. Full imports update only the delimited results block in README. Dashboard verifies the imported evidence digest.
 - `python -m pytest tests/test_training.py tests/test_exchange.py -q` 11 passed in 40.29 s on CPU. Added real architecture forward checks on synthetic tensors, tiny tuning isolation test and replay boundary repair. No target-model evaluation. Regenerate the notebook from this source before release.
+
+## 09 · Self-contained release and verified import
+
+- From bdfc430 regenerated the notebook and ran `python scripts/build_notebook.py --check`, `python scripts/check_notebook.py`, `python scripts/run.py --profile smoke --output runs/release`, then imported the paired ZIP and checksum using scripts/ingest_results.py. Accepted seed 0 run 82f7ac072f1b4493b35f3a0b00029937, seven method records, three probes and both audits. Synthetic examples only. Source digest 8c7220f491aeeff2fc396758d5f7d8dbbea2c83497051bc4463705ab8a7216b3.
+- Reviewed safe dashboard metadata and artifacts before staging. `python -m pytest -q` passed 25 tests in 38.59 s CPU, 14 Matplotlib/Pyparsing deprecation warnings. `python -m pip check` clean. Added handoff, README and deployment instructions. No external services or GPU sessions started.
