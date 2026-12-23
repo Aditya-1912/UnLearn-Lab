@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import html
 import json
@@ -75,9 +76,16 @@ def home(data, run):
     records = run["methods"]
     post = records["sisa_after"]
     st.title("Deletion audit")
-    st.write(
-        "How closely does a model after deletion match one trained without the requested examples?"
-    )
+    if data["meta"]["profile"] == "full":
+        st.write(
+            f"**CIFAR-10** · 2,250 deleted images · 5% of training data · {data['meta']['environment']['hardware']}"
+        )
+        if all(data["summary"][k]["decision"]["privacy"] == "UNINFORMATIVE" for k in METHODS):
+            st.info("Both control gaps fell below 0.03 AUC. The audit cannot establish forgetting.")
+    else:
+        st.write(
+            "How closely does a model after deletion match one trained without the requested examples?"
+        )
     metrics(
         [
             ("Recorded methods", str(len(records))),
@@ -86,6 +94,31 @@ def home(data, run):
             ("Replay agreement", "Within tolerance" if post["agreement"] else "Mismatch"),
         ]
     )
+    if data["meta"]["profile"] == "full":
+        with st.container(border=True):
+            label("Paired results   /   All three seeds")
+            rows = []
+            for k in ("sisa_after", "sisa_fresh", "finetune", "ascent", "retrain"):
+                summary = data["summary"][k]
+                m = summary["metrics"]
+                rows.append(
+                    {
+                        "Method": NAMES[k],
+                        "Test accuracy": f"{m['test']['mean']:.2%}",
+                        "Deletion": f"{m['deletion_s']['mean']:.2f} s",
+                        "Δ forget": f"{100 * m['delta_forget']['mean']:+.2f} pp"
+                        if k in METHODS
+                        else "Reference",
+                        "Verdict": summary.get("decision", {})
+                        .get("verdict", "Reference")
+                        .capitalize(),
+                    }
+                )
+            st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+            st.caption(
+                "Mean differences use fresh SISA for replay and RETRAIN for both single-model updates. "
+                "See Method Comparison for uncertainty. Charts below use the selected seed."
+            )
     left, right = st.columns([1.05, 1], gap="medium")
     with left.container(border=True):
         label("01   /   Efficiency")
@@ -224,13 +257,34 @@ def comparison(data, run):
     if "decision" in s:
         d = s["decision"]
         st.write(f"**{d['verdict']}** · Privacy audit {d['privacy']}")
+        lo, hi = d["measures"]["forget"]["ci90"]
+        st.caption(
+            f"Forget accuracy difference, paired 90% interval [{100 * lo:+.2f}, {100 * hi:+.2f}] percentage points. "
+            "The acceptable range is −2 to +2. A positive verdict also requires an informative control."
+        )
         with st.expander("Decision bounds and violations"):
             st.json(d)
     else:
         st.caption("Empirical decisions require the full study.")
     with st.expander("Held-out accuracy by class"):
         st.dataframe(
-            pd.DataFrame({NAMES[k]: r["utility"]["per_class"] for k, r in trio(run, key)}),
+            pd.DataFrame(
+                {NAMES[k]: r["utility"]["per_class"] for k, r in trio(run, key)},
+                index=[
+                    "Airplane",
+                    "Car",
+                    "Bird",
+                    "Cat",
+                    "Deer",
+                    "Dog",
+                    "Frog",
+                    "Horse",
+                    "Ship",
+                    "Truck",
+                ]
+                if data["meta"]["profile"] != "smoke"
+                else range(10),
+            ),
             width="stretch",
         )
 
@@ -307,6 +361,9 @@ def mia(data, run):
         d = data["summary"][key].get("decision")
         if d:
             st.write("Primary control check · " + d["privacy"])
+            st.caption(
+                f"Across seeds, the unchanged control minus reference gap is {d['control']['mean']:+.4f} AUC. The required absolute gap is 0.03."
+            )
 
 
 def experiments(data, run, path):
@@ -366,6 +423,26 @@ The app reads accepted files only. It cannot train a model or execute a new dele
     st.link_button("Read the SISA paper", "https://arxiv.org/abs/1912.03817")
 
 
+def load_verified(path, profile):
+    packed = path / "evidence.json.gz"
+    raw = (
+        gzip.decompress(packed.read_bytes())
+        if packed.exists()
+        else (path / "evidence.json").read_bytes()
+    )
+    provenance = json.loads((path / "provenance.json").read_bytes())
+    if hashlib.sha256(raw).hexdigest() != provenance["evidence_sha256"]:
+        raise ValueError("Changed evidence")
+    data = json.loads(raw)
+    if (
+        data["meta"]["profile"] != profile
+        or data["meta"]["source"] != provenance["source"]
+        or [r["run_id"] for r in data["runs"]] != provenance["runs"]
+    ):
+        raise ValueError("Mismatched profile or provenance")
+    return data
+
+
 def render(root: Path):
     st.html((Path(__file__).parent / "theme.html").read_text())
     with st.sidebar:
@@ -376,10 +453,8 @@ def render(root: Path):
         options = [
             k
             for k in PROFILE
-            if all(
-                (root / k / f).is_file()
-                for f in ("evidence.json", "AUDIT.md", "metrics.csv", "provenance.json")
-            )
+            if all((root / k / f).is_file() for f in ("AUDIT.md", "metrics.csv", "provenance.json"))
+            and any((root / k / f).is_file() for f in ("evidence.json", "evidence.json.gz"))
         ][::-1]
         if not options:
             st.info("No accepted runs")
@@ -387,16 +462,11 @@ def render(root: Path):
             profile = st.selectbox("Evidence", options, format_func=PROFILE.get)
             path = root / profile
             try:
-                raw = (path / "evidence.json").read_bytes()
-                provenance = json.loads((path / "provenance.json").read_bytes())
-                if hashlib.sha256(raw).hexdigest() != provenance["evidence_sha256"]:
-                    raise ValueError("Changed evidence")
-                data = json.loads(raw)
-                assert data["meta"]["profile"] == profile
+                data = load_verified(path, profile)
                 seeds = [r["seed"] for r in data["runs"]]
                 seed = st.selectbox("Training seed", seeds)
                 run = next(r for r in data["runs"] if r["seed"] == seed)
-            except (ValueError, KeyError, TypeError, AssertionError, StopIteration):
+            except (ValueError, KeyError, TypeError, OSError, EOFError, StopIteration):
                 st.error("Invalid evidence. Reimport a verified archive.")
                 return
             st.download_button(

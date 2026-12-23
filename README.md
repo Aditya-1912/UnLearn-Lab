@@ -3,7 +3,17 @@
 **After a deletion request, how close is an updated classifier to one trained without those examples?** UnlearnLab measures prediction differences, utility, deletion cost and membership leakage on matched examples.
 
 <!-- BEGIN VERIFIED STUDY -->
-**CIFAR-10 results pending.** The archive and frozen 5% request have been verified. The checked-in [synthetic smoke audit](results/smoke/AUDIT.md) validates software only. No empirical verdict or training-seed interval is available yet.
+**CIFAR-10 · smallcnn · three paired seeds · one 2,250-image deletion.** Deltas compare each update with its matched reference. Forget accuracy measures correct predictions on deleted examples. Differences in accuracy use percentage points (pp). Brackets show 95% t intervals across seeds.
+
+| Update | Reference | Test accuracy | Δ forget (pp) | Δ AUC | Deletion (s) | Decision |
+|---|---|---:|---:|---:|---:|---|
+| SISA replay | Fresh SISA | 59.88% | 0.00 [0.00, 0.00] | 0.0000 [0.0000, 0.0000] | 47.25 [46.91, 47.59] | INCONCLUSIVE |
+| Fine-tuning | RETRAIN | 81.84% | 2.00 [1.23, 2.77] | 0.0156 [0.0104, 0.0208] | 2.80 [2.72, 2.89] | INCONCLUSIVE |
+| Regularized ascent | RETRAIN | 82.31% | 3.32 [2.98, 3.66] | 0.0184 [0.0134, 0.0234] | 0.42 [0.37, 0.47] | DOES NOT MEET CRITERIA |
+
+Control gaps on the primary membership audit were +0.0182 AUC for single models and +0.0025 for ensembles. The prespecified privacy check requires an absolute gap of at least 0.03 and a 95% interval excluding zero.
+
+[Seed results and control checks](results/full/AUDIT.md) · [Validated claims](results/full/CLAIMS.md)
 <!-- END VERIFIED STUDY -->
 
 ```mermaid
