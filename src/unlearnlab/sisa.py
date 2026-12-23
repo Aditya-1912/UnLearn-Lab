@@ -30,7 +30,10 @@ def ensemble(engine, job, kind, base=None, initial=None):
                 continue
             epoch = starts[sh] * engine.cfg["slice_epochs"][engine.arch]
             store = engine.store(f"pre/sisa_before/{sh}", initial, sh)
-            boundary = lambda s=store, e=epoch: s.load(e)[0]
+
+            def boundary(s=store, e=epoch):
+                return s.load(e)[0]
+
         path = f"pre/{kind}/{sh}" if before else f"post/{job.request}/{kind}/{sh}"
         part = engine.fit(path, job, sh, boundary, pin=before)
         states.append(part.state)

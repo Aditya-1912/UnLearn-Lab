@@ -1,4 +1,3 @@
-import numpy as np
 from scipy.special import rel_entr
 from .data import partition
 

@@ -22,3 +22,9 @@
 
 - Added matched calibration and evaluation, three oriented scores, ROC resolution limits, class-stratified paired bootstrap, utility, divergence and statistical decisions. `python -m pytest -q` passed 14 tests in 9.86 s on CPU. Tested known forward and reverse signals, no calibration overlap and uncertain, weak, failing and passing cases.
 - Synthetic tests exercise software only. No P0 or GPU time.
+
+## 05 · CLI, GPU selection, archive and report
+
+- Implemented measured budget estimates, tuning and frozen recipe, subprocess runner, JSONL provenance, selectors, paired reporting and strict exchange. Partial runs cannot produce a complete export.
+- First CPU smoke ascent/random5 seed 0 run d32365c0df254113b95b5716d7d9b78c hit ModuleNotFoundError in the report stage during incremental development. Preserved local run and added exchange module. Reran the subset successfully (4e28219ff4b846dfb4af4e4d982e271d), then `python scripts/run.py --profile smoke` succeeded (2529777c837449fabe28c9723d609d5e). Imported to scratch with scripts/ingest_results.py. No GPU time.
+- `python scripts/run.py --profile full --prepare-only` verified all real IDs. Without --prepare-only this host correctly reported full BLOCKED and reused validated smoke results only. No full training or timing performed.

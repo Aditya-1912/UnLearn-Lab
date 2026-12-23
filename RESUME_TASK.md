@@ -1,5 +1,5 @@
 # Resume UnlearnLab
-Work in /workspace/UnlearnLab on dev. No remote. Audits passed unit checks. Next integrate scripts/run.py and validate smoke.
+Work in /workspace/UnlearnLab on dev. No remote. Smoke export passed. Next execute notebook in smoke mode and run app checks.
 
 Only after the owner supplies the URL and the private empty UnlearnLab target is verified, run
 ```bash
