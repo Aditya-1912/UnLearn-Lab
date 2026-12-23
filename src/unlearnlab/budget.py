@@ -2,7 +2,7 @@
 
 import shutil
 import numpy as np
-from .common import save, read
+from .common import save, read, checksum, atomic
 from .training import Trainer, seconds
 from .unlearning import Job
 from .data import partition
@@ -51,33 +51,41 @@ def select(images, plan, cfg, path, identity):
             print("Timing architecture", arch, flush=True)
             engine = Trainer(images, plan, cfg, arch, 0.05, 1, path / "pilot" / arch, identity)
             base = Job("original", 0, "all", plan.train, np.array([], dtype=int), {})
-            single = engine.fit("epoch", base)
-            # One full shard epoch, using fixed assignments and seed.
-            shard = engine.fit(
-                "shard",
-                Job(
-                    "original",
-                    4,
-                    "pilot-shard",
-                    plan.train[plan.shard[plan.train] == 0],
-                    base.forget,
-                    {},
-                ),
-            )
-            rows.append(
-                estimate(
-                    cfg,
-                    arch,
-                    seconds(single.stats),
-                    seconds(shard.stats),
-                    single.stats["bytes_written"],
-                    shutil.disk_usage(path).free / 1024**3,
+            import torch
+
+            try:
+                single = engine.fit("epoch", base)
+                # One full shard epoch, using fixed assignments and seed.
+                shard = engine.fit(
+                    "shard",
+                    Job(
+                        "original",
+                        0,
+                        "pilot-shard",
+                        plan.train[plan.shard[plan.train] == 0],
+                        base.forget,
+                        {},
+                    ),
                 )
-            )
+                rows.append(
+                    estimate(
+                        cfg,
+                        arch,
+                        seconds(single.stats),
+                        seconds(shard.stats),
+                        single.stats["bytes_written"],
+                        shutil.disk_usage(path).free / 1024**3,
+                    )
+                )
+            except torch.cuda.OutOfMemoryError:
+                print("Pilot CUDA OOM", arch, "batch", cfg["batch"], flush=True)
+                rows.append(dict(architecture=arch, fits=False, reason="CUDA OOM at fixed batch"))
+                torch.cuda.empty_cache()
         save(table, rows, True)
     rows = read(table)
     for row in rows:
         print(row, flush=True)
+    for row in rows:
         if row["fits"]:
             return row["architecture"]
     raise Blocked("Neither architecture fits the measured GPU and storage budgets")
@@ -135,6 +143,9 @@ def tune(images, plan, cfg, path, identity, arch):
 def resolve(images, plan, cfg, path, identity, profile):
     frozen = path / "resolved.json"
     if frozen.exists():
+        seal = path / "recipe.sha256"
+        if not seal.is_file() or checksum(frozen) != seal.read_text():
+            raise ValueError("Changed or unsealed recipe")
         obj = read(frozen)
         if obj["identity"] != identity:
             raise ValueError("Mismatched resolved plan")
@@ -154,4 +165,5 @@ def resolve(images, plan, cfg, path, identity, profile):
         )
     result = dict(identity=identity, architecture=arch, epochs=epochs, profile=profile, **settings)
     save(frozen, result, True)
+    atomic(path / "recipe.sha256", checksum(frozen).encode(), True)
     return result

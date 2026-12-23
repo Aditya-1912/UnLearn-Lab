@@ -91,7 +91,7 @@ class Trainer:
         if steps:
             epochs = (steps - 1) // int(np.ceil(len(pool) / cfg["batch"])) + 1
         store = self.store(name, job, shard)
-        prev, stats = store.load()
+        prev, stats = store.recover(per_slice) if pin else store.load()
         if prev is not None and prev["epoch"] == epochs:
             return Output(prev["model"], stats, {"key": store.key, "cached": True})
         if prev is None and boundary is not None:
@@ -135,7 +135,7 @@ class Trainer:
             )
 
         stats["setup_s"] += clock(self.device) - t
-        if start == 0 and pin:
+        if prev is None and pin:
             store.write(snapshot(0), stats, True)
         for epoch in range(start, epochs):
             tick = clock(self.device)

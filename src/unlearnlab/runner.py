@@ -151,6 +151,7 @@ def run(a):
                 if (
                     checksum(report) != done["sha256"]
                     or done["resolved_hash"] != meta["resolved_hash"]
+                    or any(checksum(path / k) != sha for k, sha in done["predictions"].items())
                 ):
                     raise ValueError("Completed record integrity error")
                 results.append(read(report))
@@ -194,12 +195,27 @@ def run(a):
             )
             save(
                 marker,
-                dict(run_id=event["run_id"], sha256=sha, resolved_hash=meta["resolved_hash"]),
+                dict(
+                    run_id=event["run_id"],
+                    sha256=sha,
+                    resolved_hash=meta["resolved_hash"],
+                    predictions={k: v for k, v in artifacts.items() if k.endswith(".npy")},
+                ),
                 True,
             )
             results.append(result)
         stage = "report"
+        started = time.monotonic()
+        event = dict(
+            **meta, run_id=uuid.uuid4().hex, seed=a.seed, scenario=a.scenario, method=a.method
+        )
         publish(root, meta, cfg, resolved, results, a.method, a.scenario)
+        log(
+            journal,
+            dict(
+                event, status="PASS", stage=stage, exit_code=0, elapsed_s=time.monotonic() - started
+            ),
+        )
     except BaseException as e:
         status = "BLOCKED" if isinstance(e, Blocked) else "FAIL"
         reason = (

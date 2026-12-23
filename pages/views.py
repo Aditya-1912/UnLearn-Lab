@@ -1,3 +1,4 @@
+import hashlib
 import html
 import json
 from pathlib import Path
@@ -375,7 +376,10 @@ def render(root: Path):
         options = [
             k
             for k in PROFILE
-            if all((root / k / f).is_file() for f in ("evidence.json", "AUDIT.md", "metrics.csv"))
+            if all(
+                (root / k / f).is_file()
+                for f in ("evidence.json", "AUDIT.md", "metrics.csv", "provenance.json")
+            )
         ][::-1]
         if not options:
             st.info("No accepted runs")
@@ -383,7 +387,11 @@ def render(root: Path):
             profile = st.selectbox("Evidence", options, format_func=PROFILE.get)
             path = root / profile
             try:
-                data = json.loads((path / "evidence.json").read_bytes())
+                raw = (path / "evidence.json").read_bytes()
+                provenance = json.loads((path / "provenance.json").read_bytes())
+                if hashlib.sha256(raw).hexdigest() != provenance["evidence_sha256"]:
+                    raise ValueError("Changed evidence")
+                data = json.loads(raw)
                 assert data["meta"]["profile"] == profile
                 seeds = [r["seed"] for r in data["runs"]]
                 seed = st.selectbox("Training seed", seeds)

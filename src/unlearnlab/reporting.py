@@ -158,6 +158,79 @@ def markdown(data):
             + d.get("privacy", "N/A")
             + " |"
         )
+    if data["variation"]:
+        lines += [
+            "",
+            "## Variation across reference seeds",
+            "",
+            "These pairs share models. Values are descriptive JS divergences in nats.",
+            "",
+        ]
+        for pair in data["variation"]:
+            lines.append(
+                f"- {pair['reference']} seeds {pair['seeds']} · forget {fmt(pair['forget'])} · test {fmt(pair['test'])}"
+            )
+    if profile == "full" and data["summary"]:
+        lines += [
+            "",
+            "## Equivalence checks",
+            "",
+            "| Method | Forget 90% | Test lower 95% | AUC 90% | Control AUC gap 95% | Mean failures | Interval failures |",
+            "|---|---|---:|---|---|---|---|",
+        ]
+        for k, s in data["summary"].items():
+            if "decision" not in s:
+                continue
+            d = s["decision"]
+            m = d["measures"]
+
+            def bounds(value):
+                return " to ".join(map(fmt, value)) if value else "N/A"
+
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        k,
+                        bounds(m["forget"]["ci90"]),
+                        fmt(m["test"]["lower95"]),
+                        bounds(m["auc"]["ci90"]),
+                        bounds(d["control"]["ci95"]),
+                        ", ".join(d["mean_violations"]) or "None",
+                        ", ".join(d["interval_violations"]) or "None",
+                    ]
+                )
+                + " |"
+            )
+    for run in data["runs"]:
+        if "sisa_after" in run["methods"]:
+            sisa = run["methods"]["sisa_after"]
+            lines += [
+                "",
+                f"Seed {run['seed']} SISA replay absolute error {fmt(sisa['max_probability_error'])}. Agreement within tolerance {sisa['agreement']}. "
+                f"Against single-model RETRAIN, held-out change {fmt(sisa['vs_retrain']['test'])} and measured speedup {fmt(sisa['vs_retrain_speedup'])}×.",
+            ]
+    if "budget" in data:
+        lines += [
+            "",
+            "## Pilot estimates",
+            "",
+            "| Architecture | Epoch s | Shard s | GPU hours | Storage GiB | Fits |",
+            "|---|---:|---:|---:|---:|---|",
+        ]
+        for r in data["budget"]:
+            lines.append(
+                "| "
+                + r["architecture"]
+                + " | "
+                + " | ".join(fmt(r.get(k)) for k in ("epoch_s", "shard_s", "hours", "storage_gib"))
+                + " | "
+                + str(r["fits"])
+                + " |"
+            )
+            if r.get("reason"):
+                lines.append("")
+                lines.append(r["reason"])
     lines += [
         "",
         "## Interpretation",
@@ -215,6 +288,27 @@ def render(dest, data):
         )
         fig.savefig(dest / "comparison.png", dpi=140)
         plt.close(fig)
+        fig, axes = plt.subplots(
+            1,
+            len(data["runs"]),
+            squeeze=False,
+            figsize=(5 * len(data["runs"]), 4.5),
+            layout="constrained",
+        )
+        for ax, run in zip(axes[0], data["runs"]):
+            ax.plot([0, 1], [0, 1], ":", color="#999999")
+            for k, item in run["methods"].items():
+                x, y = item["audit"]["forget"]["negative_loss"]["roc"]
+                ax.plot(x, y, drawstyle="steps-post", label=k, alpha=0.8)
+            ax.set(
+                xlabel="False positive rate",
+                ylabel="True positive rate",
+                title=f"Seed {run['seed']}",
+            )
+        axes[0, -1].legend(fontsize=8)
+        fig.suptitle("Forgetting ROC · negative loss · " + data["meta"]["profile"])
+        fig.savefig(dest / "roc.png", dpi=135)
+        plt.close(fig)
 
 
 def publish(root, meta, cfg, resolved, results, method, scenario):
@@ -240,6 +334,10 @@ def publish(root, meta, cfg, resolved, results, method, scenario):
         / "reports"
         / (method + "-" + scenario + "-" + "".join(str(x["seed"]) for x in results))
     )
+    if meta["profile"] == "full":
+        from .common import read
+
+        data["budget"] = read(root / "budget.json")
     render(dest, data)
     if complete:
         pack(root, dest, data)

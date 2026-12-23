@@ -49,6 +49,16 @@ class Store:
             except (KeyError, OSError, ValueError, TypeError):
                 continue
 
+    def recover(self, interval):
+        # Never skip a damaged historical boundary, even if the final state is intact.
+        latest, stats = self.load()
+        if latest is None:
+            return None, None
+        for step in range(0, latest["epoch"] + 1, interval):
+            if next(self.versions(step), None) is None:
+                return self.load(step - interval) if step else (None, None)
+        return latest, stats
+
     def load(self, epoch=None):
         for path, info in self.versions(epoch):
             state = torch.load(path, map_location="cpu", weights_only=True)
@@ -67,6 +77,17 @@ class Store:
         sha = checksum(path)
         if sha != checksum(path):
             raise IOError("Unstable checkpoint")
+        # Keep the last committed recovery file until this verified write commits.
+        previous = next(self.versions(), None)
+        for old in self.path.glob("v*.json"):
+            if previous and old == previous[0].with_suffix(".json"):
+                continue
+            try:
+                if read(old)["pin"] is False:
+                    old.with_suffix(".pt").unlink(missing_ok=True)
+                    old.unlink()
+            except (KeyError, ValueError):
+                continue
         stats["checkpoint_s"] += time.perf_counter() - t
         stats["bytes_written"] += path.stat().st_size
         save(
@@ -81,11 +102,3 @@ class Store:
             ),
             immutable=True,
         )
-        # Only prune older recovery files after committing a verified successor.
-        for old in sorted(self.path.glob("v*.json"), reverse=True)[2:]:
-            try:
-                if read(old)["pin"] is False:
-                    old.with_suffix(".pt").unlink(missing_ok=True)
-                    old.unlink()
-            except (KeyError, ValueError):
-                continue

@@ -46,7 +46,7 @@ PROFILE = "full" #@param ["full", "quick", "smoke"]
 import os, sys, platform, shutil, subprocess, base64, io, zipfile, hashlib, json
 from pathlib import Path
 assert PROFILE in {"full","quick","smoke"}
-colab = "google.colab" in sys.modules
+colab = "google.colab" in sys.modules or "COLAB_RELEASE_TAG" in os.environ
 kaggle = Path("/kaggle/working").exists()
 work = Path("/content") if colab else Path("/kaggle/working") if kaggle else Path.cwd()
 print("Python", platform.python_version(), "free GiB", round(shutil.disk_usage(work).free/2**30,1))

@@ -64,3 +64,43 @@ def test_update_direction():
     with torch.no_grad():
         next(m.parameters()).add_(0.1)
     assert objective("ascent", m, x, y, origin, 1) > objective("ascent", m, x, y, origin, 0)
+
+
+def test_historical_boundary_repair(engine):
+    p = engine.plan
+    initial = Job("sisa", 1, "all", p.train, np.array([], dtype=int), {})
+    before = engine.fit("historical", initial, 0, pin=True)
+    store = engine.store("historical", initial, 0)
+    path, _ = next(store.versions(2))
+    path.write_bytes(b"interrupted")
+    repaired = engine.fit("historical", initial, 0, pin=True)
+    assert not repaired.provenance["cached"]
+    assert store.load(2)[0]["epoch"] == 2
+    assert all(torch.equal(a, repaired.state[k]) for k, a in before.state.items())
+
+
+def test_tuning_partition_and_equal_trials(engine, monkeypatch):
+    from unlearnlab.budget import tune
+
+    p = engine.plan
+    c = engine.cfg
+    for trials in c["trials"].values():
+        for recipe in trials:
+            recipe["steps"] = 2
+    predict = Trainer.predict
+
+    def checked(self, states, ids):
+        assert not np.intersect1d(ids, np.r_[p.test, p.requests["random5"]]).size
+        return predict(self, states, ids)
+
+    monkeypatch.setattr(Trainer, "predict", checked)
+    recipe = tune(engine.images, p, c, engine.path, "test", "tiny")
+    assert len(recipe["trials"]) == 7
+    for key in c["trials"]:
+        assert sum(t["method"] == key for t in recipe["trials"]) == 2
+
+
+@pytest.mark.parametrize("arch", ["resnet18", "smallcnn"])
+def test_cifar_forward(arch):
+    torch.set_num_threads(1)
+    assert model(arch)(torch.zeros(2, 3, 32, 32)).shape == (2, 10)

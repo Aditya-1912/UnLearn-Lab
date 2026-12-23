@@ -21,6 +21,7 @@ BASE = {
     "resolved.json",
     "ANALYSIS_PLAN.md",
     "comparison.png",
+    "roc.png",
     "metrics.csv",
     "probes.csv",
     "AUDIT.md",
@@ -89,6 +90,27 @@ def validate(files):
     require(meta["environment"]["device"] == ("cpu" if smoke else "cuda"), "Wrong device")
     if profile == "full":
         rows = json.loads(files["budget.json"])
+        require(data["budget"] == rows, "Budget mismatch")
+        trials = resolved["trials"]
+        require(
+            resolved["development_id"] == meta["request_ids"]["development"],
+            "Tuning request mismatch",
+        )
+        require(
+            [t["lr"] for t in trials if t["method"] == "original"] == cfg["base_trials"]
+            and max(
+                (t for t in trials if t["method"] == "original"), key=lambda t: t["validation"]
+            )["lr"]
+            == resolved["lr"],
+            "Invalid base selection",
+        )
+        for key, options in cfg["trials"].items():
+            batch = [t for t in trials if t["method"] == key]
+            require(
+                [t["recipe"] for t in batch] == options
+                and min(batch, key=lambda t: t["distance"])["recipe"] == resolved["updates"][key],
+                "Invalid trial selection",
+            )
         require(
             [r["architecture"] for r in rows] == ["resnet18", "smallcnn"]
             and next((r["architecture"] for r in rows if r["fits"]), None)
@@ -184,11 +206,33 @@ def validate(files):
                         and math.isclose(a["delta_auc"], a["auc"] - b["auc"], abs_tol=1e-12),
                         "Invalid audit",
                     )
+                    x, y = map(np.asarray, a["roc"])
+                    require(
+                        len(x) == len(y)
+                        and x[0] == y[0] == 0
+                        and x[-1] == y[-1] == 1
+                        and (np.diff(x) >= 0).all()
+                        and (np.diff(y) >= 0).all()
+                        and math.isclose(float(np.trapezoid(y, x)), a["auc"], abs_tol=1e-10),
+                        "ROC mismatch",
+                    )
+                    require(
+                        all(
+                            (point["tpr"] is None) == (a["n_each"] * int(level) < 1000)
+                            for level, point in a["low_fpr"].items()
+                        )
+                        and set(a["low_fpr"]) == {"1", "5", "10"},
+                        "Unsupported FPR",
+                    )
             require(
                 item["delta"]["auc"] == item["audit"]["forget"]["negative_loss"]["delta_auc"],
                 "Wrong primary score",
             )
         s = r["methods"]["sisa_after"]
+        require(
+            encode(s["provenance"]["earliest"]) == encode(affected(plan, plan.requests[primary])),
+            "Invalid replay boundaries",
+        )
         require(
             s["agreement"] == (s["max_probability_error"] <= cfg["tolerance"]), "Agreement mismatch"
         )
@@ -234,6 +278,7 @@ def pack(root, dest, data):
         validate(unpack(tmp))
         if not archive.exists():
             tmp.replace(archive)
+    validate(unpack(archive))
     sha = checksum(archive)
     atomic(archive.with_suffix(".sha256"), (sha + "  " + archive.name + "\n").encode())
     save(
@@ -276,6 +321,7 @@ def ingest(path, dest, expected):
             dict(
                 source=data["meta"]["source"],
                 archive_sha256=checksum(path),
+                evidence_sha256=checksum(folder / "evidence.json"),
                 runs=[r["run_id"] for r in data["runs"]],
             ),
         )

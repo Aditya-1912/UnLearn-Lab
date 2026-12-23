@@ -1,5 +1,5 @@
 # Resume UnlearnLab
-Work in /workspace/UnlearnLab on dev. No remote. Six local views checked. Next perform regression review, regenerate notebook and import the final smoke evidence.
+Work in /workspace/UnlearnLab on dev. No remote. Reviewed study modules. Next regenerate with python scripts/build_notebook.py and validate the final CPU evidence.
 
 Only after the owner supplies the URL and the private empty UnlearnLab target is verified, run
 ```bash

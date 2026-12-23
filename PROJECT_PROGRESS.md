@@ -38,3 +38,8 @@
 
 - Launched `python -m streamlit run app.py --server.headless=true --server.port=8501 --server.address=127.0.0.1` against the imported synthetic run. Health returned ok. Headless Chromium visited all six views and captured screenshots. Inspected home and MIA views. No deployment or external publication.
 - AppTest caught unsupported Altair width parameter in pinned Streamlit. Replaced with use_container_width and used inline ROC data to handle full-sized curves. `python -m pytest tests/test_app.py -q` with UNLEARN_RESULTS pointing to the import passed both tests, including missing evidence and timing-only mode. CPU only.
+
+## 08 · Recovery and evidence review
+
+- Added integrity checks for historical SISA boundaries, frozen settings, cached reference predictions, ROC area, FPR resolution and selection provenance. Added pilot OOM accounting, ROC figure, pilot table and detailed statistical bounds. Full imports update only the delimited results block in README. Dashboard verifies the imported evidence digest.
+- `python -m pytest tests/test_training.py tests/test_exchange.py -q` 11 passed in 40.29 s on CPU. Added real architecture forward checks on synthetic tensors, tiny tuning isolation test and replay boundary repair. No target-model evaluation. Regenerate the notebook from this source before release.
