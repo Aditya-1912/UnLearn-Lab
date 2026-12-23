@@ -10,7 +10,7 @@
 | P0 experiments | Complete | Three paired evaluation seeds, 21 model records, nine probes and all 126 score comparisons validated |
 | Reporting | Full evidence verified | [Audit](../results/full/AUDIT.md), [metrics](../results/full/metrics.csv), [probes](../results/full/probes.csv), [stages](../results/full/stages.csv) and [brief](../output/pdf/UnlearnLab-Study.pdf) |
 | Deployment | Local only | Six pages checked in Chromium and AppTest. Community Cloud publication left to the owner |
-| Repository | [Private GitHub target](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) | [Development and offline recovery instructions](../RESUME_TASK.md) |
+| Repository | [Private GitHub repository](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) | Fresh clone matched all 69 files and the full original history. [Development and offline recovery instructions](../RESUME_TASK.md) |
 
 ## Commands and observations
 

@@ -2,28 +2,13 @@
 
 The full T4 study is complete. The [PDF](output/pdf/UnlearnLab-Study.pdf), [research report](docs/REPORT.md), [interview guide](docs/INTERVIEW.md), [résumé bullets](results/full/CLAIMS.md) and [validated evidence](results/full/) are ready. No GPU rerun is needed to review them. The Streamlit dashboard runs locally.
 
-## Private upload
+## Private repository
 
-The owner reported switching the repository to private. The GitHub App has access to selected repositories, and its list did not include `Aditya-1912/UnLearn-Lab` at the last check. The owner can add it under **GitHub Settings → Applications → Installed GitHub Apps → ChatGPT Codex Connector → Configure → Repository access**. Preserve existing selections and keep the repository private.
-
-Once it is listed, use the original checkout to verify the owner, repository ID, private visibility, push permission and empty remote before the first upload. The command stops on a mismatch.
-
-```bash
-cd /workspace/UnlearnLab
-(
-  set -eu
-  test "$(git remote get-url --push origin)" = https://github.com/Aditya-1912/UnLearn-Lab.git
-  test -z "$(git status --porcelain)"
-  refs=$(git ls-remote origin)
-  test -z "$refs"
-  test "$(gh api repos/Aditya-1912/UnLearn-Lab --jq '[.id,.owner.id,.visibility,.private,.permissions.push]|join(" ")')" = "1509290723 175322630 private true true"
-  git push -u origin dev
-)
-```
+[Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) is private. The default branch is `dev`. The initial push preserved the original 15 commits. A fresh GitHub clone matched all 69 files byte for byte. The Cloud checkout in `/workspace/UnlearnLab` tracks `origin/dev`.
 
 ## Continue development
 
-Use the `dev` branch of [Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab). Use only the original development history. The approved destination is private. Check visibility before every upload.
+In the existing checkout, run `git status -sb` and `git fetch origin` to check for updates. To start in a new directory with an authorized GitHub account, run
 
 ```bash
 git clone --branch dev https://github.com/Aditya-1912/UnLearn-Lab.git
@@ -40,7 +25,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-See the [progress log](PROJECT_PROGRESS.md) for milestones and [verification audit](docs/FINAL_AUDIT.md) for the study source and limitations. For future updates, review staged files with `git diff --cached`, commit on `dev` and run `git push origin dev`. Keep raw exports, credentials, logs, datasets and model checkpoints outside Git.
+See the [progress log](PROJECT_PROGRESS.md) for milestones and [verification audit](docs/FINAL_AUDIT.md) for the study source and limitations. For future updates, review staged files with `git diff --cached`, commit on `dev`, verify that `origin` still points to the private repository and run `git push origin dev`. Keep raw exports, credentials, logs, datasets and model checkpoints outside Git.
 
 ## Offline recovery
 
