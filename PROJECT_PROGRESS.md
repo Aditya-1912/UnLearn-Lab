@@ -28,3 +28,8 @@
 - Implemented measured budget estimates, tuning and frozen recipe, subprocess runner, JSONL provenance, selectors, paired reporting and strict exchange. Partial runs cannot produce a complete export.
 - First CPU smoke ascent/random5 seed 0 run d32365c0df254113b95b5716d7d9b78c hit ModuleNotFoundError in the report stage during incremental development. Preserved local run and added exchange module. Reran the subset successfully (4e28219ff4b846dfb4af4e4d982e271d), then `python scripts/run.py --profile smoke` succeeded (2529777c837449fabe28c9723d609d5e). Imported to scratch with scripts/ingest_results.py. No GPU time.
 - `python scripts/run.py --profile full --prepare-only` verified all real IDs. Without --prepare-only this host correctly reported full BLOCKED and reused validated smoke results only. No full training or timing performed.
+
+## 06 · Notebook handoff
+
+- `python scripts/build_notebook.py` embedded the allowlisted bundle. `python scripts/check_notebook.py` passed end to end in smoke mode in an isolated kernel directory. Executed copy at runs/notebook-smoke.ipynb, ignored. CPU only. No Drive authorization, Kaggle or CUDA execution.
+- `python -m pytest -q` 18 passed in 30.66 s, including resume and archive corruption tests. Matplotlib issued 14 upstream Pyparsing deprecation warnings. IPython selected a temporary profile on the read-only home directory.
