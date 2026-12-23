@@ -1,6 +1,6 @@
 # Streamlit deployment
 
-The app reads saved evidence. The application environment uses `requirements.txt` without PyTorch, CUDA or access to Drive. Run `python -m streamlit run app.py` from the repository root. The included smoke profile is labeled as synthetic. To review another import locally set `UNLEARN_RESULTS` to the directory containing its profile subdirectories.
+The app reads saved evidence. The application environment uses `requirements.txt` without PyTorch, CUDA or access to Drive. Run `python -m streamlit run app.py` from the repository root. The app opens the validated full CIFAR-10 results by default. The separate smoke profile is labeled as synthetic. To review another import locally set `UNLEARN_RESULTS` to the directory containing its profile subdirectories.
 
 ## Owner-managed Community Cloud steps
 

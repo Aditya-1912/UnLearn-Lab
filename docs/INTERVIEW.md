@@ -2,13 +2,13 @@
 
 ## 30 seconds
 
-I built a reproducible benchmark for machine unlearning. After a deletion request, it compares an updated image classifier with a fresh model trained without those examples. It measures accuracy, elapsed time and what a membership observer can still detect. I verified the recovery, comparison and reporting pipeline on synthetic data. The CIFAR-10 GPU study is pending, so I can explain the evidence requirements without claiming a privacy result.
+I built a reproducible benchmark for machine unlearning. After a deletion request, it compares an updated image classifier with a fresh model trained without those examples. It measures accuracy, elapsed time and what a membership observer can still detect. On CIFAR-10, SISA replay matched a fresh ensemble in all three seeds. The request reached every first slice, so replay repeated the full training workload. Both privacy controls were too weak to establish forgetting.
 
 ## 60 seconds
 
 A classifier can become worse on deleted images and still reveal that those images were special. I wanted to measure both effects. In UnlearnLab, I freeze the deletion IDs, prepare an unchanged control and compare each method to a matched reference. Fine-tuning and regularized gradient ascent use single-model retraining. SISA splits the dataset into shards and slices, so I compare its checkpoint replay with a fresh ensemble built from the same assignments.
 
-I measure probability differences, accuracy and time. A separate audit asks whether loss, entropy or confidence distinguishes deleted images from class-matched unseen images. A weak unchanged control prevents a positive conclusion. I tested deterministic replay, corruption recovery, archive validation and a read-only dashboard. The next step is the preplanned free-GPU study. I have a tested notebook and no claimed CIFAR-10 speedup or privacy gain.
+I measure probability differences, accuracy and time. A separate audit asks whether loss, entropy or confidence distinguishes deleted images from class-matched unseen images. A weak unchanged control prevents a positive conclusion. In the T4 study, replay and fresh SISA each took about 47 seconds. Both produced identical probabilities. Fine-tuning took 2.8 seconds, but its accuracy difference on the deleted examples was too uncertain to establish equivalence. Both control gaps fell below the prespecified threshold.
 
 ## Two minutes
 
@@ -22,7 +22,7 @@ Then I examine membership inference. The observer has predicted probabilities an
 
 I also decided what would count as evidence before training. A small mean gap can still be inconclusive if the interval is wide. If the unchanged model already looks like the reference, the attack may tell us very little. The workflow preserves those outcomes.
 
-I have verified the software path, including interrupted training and a self-contained notebook, on CPU. The GPU experiment remains open. I would present measured results only after the exported evidence passes the importer.
+The T4 experiment returned three paired seeds. Replay matched fresh SISA, but every shard had to restart and test accuracy was 22.23 percentage points below single-model retraining. Fine-tuning was inconclusive. Ascent exceeded the allowed forget-accuracy gap. Both membership controls fell short of our threshold. I would next vary request location to test when checkpoint reuse actually saves time.
 
 ## Interview questions
 
@@ -45,10 +45,10 @@ I have verified the software path, including interrupted training and a self-con
 17. **How do you handle corrupted artifacts?** Validate state hashes, retain older versions, repair damaged boundaries and reject incompatible completed results. The importer accepts only an allowlisted result schema.
 18. **Can this certify removal?** No. The observer and scores are limited, and pre-deletion checkpoints still exist for research recovery.
 
-## Résumé bullets supported today
+## Résumé bullets
 
-- Built a reproducible PyTorch benchmark comparing checkpoint-based SISA replay, retain-only fine-tuning and regularized ascent with matched retraining references.
-- Implemented class-matched membership audits with disjoint threshold calibration, paired bootstrap uncertainty and explicit rules for inconclusive evidence.
-- Delivered a self-contained Colab notebook, integrity-checked checkpoint recovery, validated results importer and read-only Streamlit dashboard.
+- Built and validated a CIFAR-10 deletion benchmark on a Tesla T4 with a frozen 2,250-image request, three paired seeds and matched single-model and ensemble references.
+- Reproduced fresh SISA probabilities across all three seeds and measured 47.25 s for replay versus 47.21 s for rebuilding when every first slice was affected.
+- Implemented three class-matched membership scores with paired bootstrap intervals and identified control AUC gaps of 0.0182 and 0.0025 below a prespecified 0.03 threshold.
 
-See [verification evidence](FINAL_AUDIT.md). Replace these with measured claims only after reviewing the full import and linked run IDs.
+See the [seed-level audit](../results/full/AUDIT.md), [metrics](../results/full/metrics.csv), [run identifiers](../results/full/provenance.json) and [verification report](FINAL_AUDIT.md). The evidence does not support a claim of certified removal or improved privacy.

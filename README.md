@@ -2,6 +2,10 @@
 
 **After a deletion request, how close is an updated classifier to one trained without those examples?** UnlearnLab measures prediction differences, utility, deletion cost and membership leakage on matched examples.
 
+[Read the two-page brief](output/pdf/UnlearnLab-Study.pdf) · [Research report](docs/REPORT.md) · [Per-seed results](results/full/AUDIT.md)
+
+**SISA replay matched fresh SISA exactly across all three seeds.** Every first slice was affected, so both repeated the same training work. Replay took 47.25 s versus 47.21 s for a fresh ensemble. Single-model RETRAIN took 69.38 s and achieved 82.11% test accuracy, 22.23 percentage points above replay. Both membership controls were too weak to support a positive privacy verdict.
+
 <!-- BEGIN VERIFIED STUDY -->
 **CIFAR-10 · smallcnn · three paired seeds · one 2,250-image deletion.** Deltas compare each update with its matched reference. Forget accuracy measures correct predictions on deleted examples. Differences in accuracy use percentage points (pp). Brackets show 95% t intervals across seeds.
 
@@ -30,7 +34,11 @@ flowchart LR
   H --> I[Paired reports and dashboard]
 ```
 
-## Run the study
+## Explore the saved study
+
+With Python 3.12 in a virtual environment, run `python -m pip install -r requirements.txt` and `python -m streamlit run app.py`. The app reads the validated T4 export. You do not need CUDA or a dataset download to explore it.
+
+## Reproduce the study
 
 Upload [UnlearnLab_Complete.ipynb](notebooks/UnlearnLab_Complete.ipynb) to [Colab](https://colab.research.google.com/). Choose **Runtime → Change runtime type → T4 GPU** or another available free GPU. Leave the profile on **full**, choose **Runtime → Run all** and authorize Drive. Follow the [handoff guide](docs/COLAB.md) to resume and import. The notebook contains the study source and needs no GitHub access.
 
@@ -58,6 +66,8 @@ python -m streamlit run app.py
 | Validate embedded source and execute smoke | `python scripts/build_notebook.py --check && python scripts/check_notebook.py` |
 
 Methods are `original`, `retrain`, `finetune`, `ascent`, `sisa_before`, `sisa_after`, `sisa_fresh` and `all`. Profiles constrain seeds and scenarios. The runner resolves controls and references. The default `all` includes the 1, 10 and 100 timing probes. A selected subset gets its own report. Complete exports require every mandatory comparison and seed. On a CPU, a GPU request prints BLOCKED and runs synthetic validation only.
+
+With development dependencies, `python scripts/verify_study.py` checks the snapshot against the official CIFAR-10 data. Add `--archive "$FULL_ARCHIVE"` to compare the original ZIP as well. To regenerate the reviewed PDF edition, install `reportlab==4.4.9` and run `python scripts/build_brief.py`. Its conclusions are bound to the verified evidence digest.
 
 ## Evidence and limits
 

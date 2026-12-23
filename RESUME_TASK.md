@@ -1,6 +1,6 @@
 # Resume UnlearnLab
 
-**Branch** `dev` in `/workspace/UnlearnLab`. The full T4 study is imported under `results/full/`. No GPU rerun is needed. See [progress](PROJECT_PROGRESS.md). Next finalize the report and release backups.
+**Branch** `dev` in `/workspace/UnlearnLab`. The full T4 study is imported under `results/full/`. No GPU rerun is needed. See [progress](PROJECT_PROGRESS.md). The [study brief](output/pdf/UnlearnLab-Study.pdf), [research report](docs/REPORT.md), [audit](docs/FINAL_AUDIT.md) and [résumé evidence](results/full/CLAIMS.md) are ready. GitHub is the remaining handoff.
 
 ```bash
 cd /workspace/UnlearnLab
@@ -10,7 +10,7 @@ python -m pytest -q
 python -m streamlit run app.py
 ```
 
-GitHub denied private repository creation to the integration. Once the owner confirms an empty private target, verify its ownership and visibility, set `REPOSITORY_URL`, then run
+GitHub denied repository creation to the integration (HTTP 403). The owner can create the empty private target using `gh repo create Aditya-1912/UnlearnLab --private` in their own authenticated GitHub CLI. Once the owner confirms the destination, verify its ownership, visibility and empty state, set `REPOSITORY_URL`, then run
 
 ```bash
 git remote add origin "$REPOSITORY_URL"
