@@ -53,3 +53,10 @@
 
 - Documented methods, verified primary references, budget estimates, limitations, three explanations, 18 interview questions and three implementation-backed résumé bullets. Added a bundle and ZIP creation script with offline clone and file comparisons.
 - The release UI rerun found the previous server still occupying 8501. Stopped the project-owned process and checked the final imported results on 127.0.0.1:8502. Health ok and six Chromium navigation checks passed. Earlier browser still attached to the retired instance timed out. The fresh browser completed. `ruff check src scripts tests pages app.py` and compileall passed. No GPU usage.
+
+## 11 · Final audit and restore checks
+
+- Repeated real-data verification with `python scripts/run.py --profile full --prepare-only --output ../scratch/real-data-validation` from the release code. Same manifest and request digests. No training on CIFAR-10.
+- `python scripts/run.py --profile smoke --method sisa_after --scenario probe10 --seed 0 --output ../scratch/probe-validation` produced only a timing record and correctly skipped complete export. Validated b72a9b401b3b4830ad9bd4db32752bb9 contained no audit method records.
+- `python scripts/backup.py --dest ../scratch/preflight` verified the local dev clone at 33fcc18 and every tracked source file against the ZIP. The release command `python scripts/backup.py` repeats these checks and writes to the sibling directory named for the final dev commit. See RESUME_TASK.md for restoration and eventual private push.
+- CPU-only validation, zero GPU hours and no paid resources. Core implementation tested, CUDA and hosted deployment pending. Deferred P1 to protect the primary experiment. No remote connected and no network Git operations performed.
