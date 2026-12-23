@@ -33,3 +33,8 @@
 
 - `python scripts/build_notebook.py` embedded the allowlisted bundle. `python scripts/check_notebook.py` passed end to end in smoke mode in an isolated kernel directory. Executed copy at runs/notebook-smoke.ipynb, ignored. CPU only. No Drive authorization, Kaggle or CUDA execution.
 - `python -m pytest -q` 18 passed in 30.66 s, including resume and archive corruption tests. Matplotlib issued 14 upstream Pyparsing deprecation warnings. IPython selected a temporary profile on the read-only home directory.
+
+## 07 · Streamlit dashboard
+
+- Launched `python -m streamlit run app.py --server.headless=true --server.port=8501 --server.address=127.0.0.1` against the imported synthetic run. Health returned ok. Headless Chromium visited all six views and captured screenshots. Inspected home and MIA views. No deployment or external publication.
+- AppTest caught unsupported Altair width parameter in pinned Streamlit. Replaced with use_container_width and used inline ROC data to handle full-sized curves. `python -m pytest tests/test_app.py -q` with UNLEARN_RESULTS pointing to the import passed both tests, including missing evidence and timing-only mode. CPU only.
