@@ -15,4 +15,9 @@ runs/
 .pytest_cache/
 .ruff_cache/
 .streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+credentials.json
+service-account*.json
 .DS_Store

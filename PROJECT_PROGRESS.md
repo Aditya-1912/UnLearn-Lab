@@ -1,5 +1,7 @@
 # UnlearnLab progress
 
+The T4 study is complete. See [the latest GitHub milestone](#14--github-release-preparation) and [recovery instructions](RESUME_TASK.md). Earlier entries record the state at each milestone.
+
 ## 01 · Isolated workspace and protocol
 
 - Ran `git init -b dev UnlearnLab`, `git status -sb`, `git remote -v`, `lscpu`, `df -h .` and checked cgroup limits. Empty local dev, no remotes or inherited project instructions. No push attempted.
@@ -75,3 +77,12 @@
 - Added full-study regression checks for all 126 ROC areas, threshold statistics, matched costs, seed coverage, provenance, decisions and paired bounds. Ran `python -m pytest -q` with 29 passed in 64.39 seconds and 14 upstream Matplotlib/Pyparsing deprecation warnings. The health endpoint and all six Chromium page checks passed on localhost port 8502 with full results. Stopped the local test server. No Streamlit publication.
 - Repeated the real ZIP import to check duplicate handling. Rechecked `python -m pip check`, Ruff, compileall and Markdown links. Built `output/pdf/UnlearnLab-Study.pdf` with ReportLab 4.4.9, inspected both rendered pages and verified the extracted numbers and all three run IDs. CPU-only postprocessing.
 - The main study is complete. P1 is outside this release. GitHub repository creation remains blocked by the integration's HTTP 403. No push or remote configuration took place. A fresh `python scripts/backup.py` creates and verifies both release files outside Git.
+
+## 14 · GitHub release preparation
+
+- Verified that the owner created the empty repository [Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab). The earlier repository creation error no longer blocks the project.
+- Prepared a separate offline copy using GitHub no-reply attribution and compared file trees, messages and timestamps across all 13 milestones. All matched. The owner selected a private repository. The private upload will use the original history to preserve commit IDs. New commits use GitHub no-reply attribution.
+- Reviewed the historical files, embedded notebook, PDF text, compressed evidence and commit messages for sensitive content. Kept credentials, private logs, local run archives, datasets and weights out of Git. Added direct links to the research, interview and reproduction materials.
+- Ran `python scripts/build_notebook.py --check` and `python scripts/verify_study.py --archive "$FULL_ARCHIVE" --data "$CIFAR_CACHE"`. The source and evidence digests, 21 model records and nine timing probes matched. Ran `python -m pytest -q` on the reviewed copy. All 29 tests passed in 64.60 seconds with 14 upstream deprecation warnings. CPU checks only.
+- Checked all 67 local Markdown links, `python -m pip check`, `python -m ruff check src scripts tests pages app.py` and `git diff --check`. All passed. The release contains 69 tracked files.
+- The authenticated integration returned HTTP 403 when changing repository visibility. GitHub still reported public access and no refs. No files were uploaded. The owner must change visibility before the first push. See [the guarded upload command](RESUME_TASK.md#private-upload).

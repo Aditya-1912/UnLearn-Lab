@@ -2,7 +2,7 @@
 
 **After a deletion request, how close is an updated classifier to one trained without those examples?** UnlearnLab measures prediction differences, utility, deletion cost and membership leakage on matched examples.
 
-[Read the two-page brief](output/pdf/UnlearnLab-Study.pdf) · [Research report](docs/REPORT.md) · [Per-seed results](results/full/AUDIT.md)
+[Two-page PDF](output/pdf/UnlearnLab-Study.pdf) · [Research report](docs/REPORT.md) · [Per-seed results](results/full/AUDIT.md) · [Interview preparation](docs/INTERVIEW.md) · [Résumé bullets](results/full/CLAIMS.md)
 
 **SISA replay matched fresh SISA exactly across all three seeds.** Every first slice was affected, so both repeated the same training work. Replay took 47.25 s versus 47.21 s for a fresh ensemble. Single-model RETRAIN took 69.38 s and achieved 82.11% test accuracy, 22.23 percentage points above replay. Both membership controls were too weak to support a positive privacy verdict.
 
@@ -36,11 +36,22 @@ flowchart LR
 
 ## Explore the saved study
 
-With Python 3.12 in a virtual environment, run `python -m pip install -r requirements.txt` and `python -m streamlit run app.py`. The app reads the validated T4 export. You do not need CUDA or a dataset download to explore it.
+The dashboard reads the validated T4 export. You can explore it on a CPU without downloading CIFAR-10. With Python 3.12 on Linux or macOS and an account with access to the private repository, run
+
+```bash
+git clone --branch dev https://github.com/Aditya-1912/UnLearn-Lab.git
+cd UnLearn-Lab
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+For a quick review, open the [comparison chart](results/full/comparison.png), [ROC curves](results/full/roc.png), [metrics table](results/full/metrics.csv) or [verification audit](docs/FINAL_AUDIT.md). The [interview guide](docs/INTERVIEW.md) includes three timed pitches and answers to project-specific questions.
 
 ## Reproduce the study
 
-Upload [UnlearnLab_Complete.ipynb](notebooks/UnlearnLab_Complete.ipynb) to [Colab](https://colab.research.google.com/). Choose **Runtime → Change runtime type → T4 GPU** or another available free GPU. Leave the profile on **full**, choose **Runtime → Run all** and authorize Drive. Follow the [handoff guide](docs/COLAB.md) to resume and import. The notebook contains the study source and needs no GitHub access.
+Download [UnlearnLab_Complete.ipynb](notebooks/UnlearnLab_Complete.ipynb) and upload it to [Colab](https://colab.research.google.com/) with **File → Upload notebook**. No repository access is needed by Colab. Choose **Runtime → Change runtime type → T4 GPU** or another available free GPU. Leave the profile on **full**, choose **Runtime → Run all** and authorize Drive. Follow the [handoff guide](docs/COLAB.md) to resume and import. The notebook embeds the study source.
 
 ## Reproduce locally
 
@@ -75,4 +86,4 @@ The [prospective plan](docs/ANALYSIS_PLAN.md) fixes practical margins and the co
 
 - [Methods and primary sources](docs/METHODS.md) · [Research report](docs/REPORT.md) · [Verification audit](docs/FINAL_AUDIT.md)
 - [Colab and recovery](docs/COLAB.md) · [Streamlit deployment](docs/DEPLOYMENT.md) · [Portfolio and interview guide](docs/INTERVIEW.md)
-- [Progress](PROJECT_PROGRESS.md) · [Resume or connect GitHub](RESUME_TASK.md) · [Frozen settings](configs/config.yaml)
+- [Progress](PROJECT_PROGRESS.md) · [Resume or restore the project](RESUME_TASK.md) · [Frozen settings](configs/config.yaml)

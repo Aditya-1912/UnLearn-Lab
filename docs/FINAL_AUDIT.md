@@ -10,7 +10,7 @@
 | P0 experiments | Complete | Three paired evaluation seeds, 21 model records, nine probes and all 126 score comparisons validated |
 | Reporting | Full evidence verified | [Audit](../results/full/AUDIT.md), [metrics](../results/full/metrics.csv), [probes](../results/full/probes.csv), [stages](../results/full/stages.csv) and [brief](../output/pdf/UnlearnLab-Study.pdf) |
 | Deployment | Local only | Six pages checked in Chromium and AppTest. Community Cloud publication left to the owner |
-| Repository | Local dev | Local milestones and restorable bundle. See [resume instructions](../RESUME_TASK.md) for current remote status |
+| Repository | [Private GitHub target](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) | [Development and offline recovery instructions](../RESUME_TASK.md) |
 
 ## Commands and observations
 
@@ -37,7 +37,7 @@ Ran on Linux x86-64 with Python 3.12.14, torch 2.8.0+cpu, torchvision 0.23.0+cpu
 
 - Official CIFAR Python archive SHA-256 `6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce`. Frozen manifest `33436bf7a6f07c314f55273db78ccb729721c8e296369df96b6c0fbd1ef690ab`. Primary deletion ID `ac6ea7a005630263ee6ffb57d2f9b3c8c3b8deed384233995712ef8ad5f633f5`. These are data checks.
 - Software-validation run `82f7ac072f1b4493b35f3a0b00029937` used synthetic seed 0. All checked-in comparison values trace to [evidence.json](../results/smoke/evidence.json). Its [provenance](../results/smoke/provenance.json) records source, export and evidence SHA-256 digests. No comparisons from this run support claims about CIFAR-10.
-- The notebook and both accepted profiles bind source digest `8c7220f491aeeff2fc396758d5f7d8dbbea2c83497051bc4463705ab8a7216b3`. Study sources were committed at `bdfc430`. Documentation, generated outputs, the app and backup utilities are outside that digest.
+- The notebook and both accepted profiles bind source digest `8c7220f491aeeff2fc396758d5f7d8dbbea2c83497051bc4463705ab8a7216b3`. The original study sources are at [`bdfc430`](https://github.com/Aditya-1912/UnLearn-Lab/commit/bdfc430c2694890cd55797ac119aab2d91a787a5). Documentation, generated outputs, the app and backup utilities are outside that digest.
 
 ## Review findings
 
