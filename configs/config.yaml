@@ -28,3 +28,4 @@ trials:
   ascent:
     - {lr: 0.0001, steps: 10, penalty: 0.1}
     - {lr: 0.0001, steps: 20, penalty: 1.0}
+manifest_sha256: 33436bf7a6f07c314f55273db78ccb729721c8e296369df96b6c0fbd1ef690ab

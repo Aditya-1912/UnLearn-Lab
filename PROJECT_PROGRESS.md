@@ -11,3 +11,9 @@
 
 - Downloaded the public 170,498,071-byte CIFAR-10 archive to ignored data/, checked MD5 c58f30108f718f92721af3b95e74349a and locked SHA-256 in the loader. No model training. Synthetic label check with PYTHONPATH=src returned [2250, 2250, 1, 10, 100] for primary, development and probes.
 - Added deterministic split and manifest code plus seven data tests. Clean installation and official-data verification running separately.
+
+## 03 · Training, recovery and SISA
+
+- Clean venv installed torch 2.8.0+cpu, torchvision 0.23.0+cpu and requirements-dev.txt. CUDA unavailable. Initial concurrent test launches raced installation (pytest and sklearn missing before completion). Retried after pip finished. `python -m pip check` clean, `python -m pytest -q` 10 passed in 8.07 s CPU.
+- Verified torchvision checksums, 60,000 images, split counts and official manifest SHA-256 33436bf7a6f07c314f55273db78ccb729721c8e296369df96b6c0fbd1ef690ab. Frozen primary ID ac6ea7a005630263ee6ffb57d2f9b3c8c3b8deed384233995712ef8ad5f633f5. Dataset ignored. No CIFAR training.
+- Tiny tests covered exact replay from slice 2, unchanged unaffected shards, gradient signs, corrupt checkpoint recovery and identity conflicts. Full precision with disabled scaler, explicit generators and zero loader workers. No GPU use.

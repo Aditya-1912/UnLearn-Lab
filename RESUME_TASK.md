@@ -1,5 +1,5 @@
 # Resume UnlearnLab
-Work in /workspace/UnlearnLab on dev. No remote. Data loader implemented, GPU training pending. Use `source .venv/bin/activate` and `git status -sb`. Next run python -m pytest and verify official data.
+Work in /workspace/UnlearnLab on dev. No remote. Training and replay tests passed. Next implement paired audits and run python -m pytest -q.
 
 Only after the owner supplies the URL and the private empty UnlearnLab target is verified, run
 ```bash
