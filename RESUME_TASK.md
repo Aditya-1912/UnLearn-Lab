@@ -4,7 +4,9 @@ The full T4 study is complete. The [PDF](output/pdf/UnlearnLab-Study.pdf), [rese
 
 ## Private upload
 
-The owner requested private visibility. The GitHub integration could not change repository visibility (HTTP 403). Before the initial upload, use the original checkout in `/workspace/UnlearnLab` and verify the owner, repository ID, private state and empty remote. Abort on any mismatch.
+The owner reported switching the repository to private. The GitHub App has access to selected repositories, and its list did not include `Aditya-1912/UnLearn-Lab` at the last check. The owner can add it under **GitHub Settings → Applications → Installed GitHub Apps → ChatGPT Codex Connector → Configure → Repository access**. Preserve existing selections and keep the repository private.
+
+Once it is listed, use the original checkout to verify the owner, repository ID, private visibility, push permission and empty remote before the first upload. The command stops on a mismatch.
 
 ```bash
 cd /workspace/UnlearnLab

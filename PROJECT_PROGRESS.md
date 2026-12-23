@@ -1,6 +1,6 @@
 # UnlearnLab progress
 
-The T4 study is complete. See [the latest GitHub milestone](#14--github-release-preparation) and [recovery instructions](RESUME_TASK.md). Earlier entries record the state at each milestone.
+The T4 study is complete. See [the latest GitHub milestone](#15--private-repository-access-and-restore-test) and [recovery instructions](RESUME_TASK.md). Earlier entries record the state at each milestone.
 
 ## 01 · Isolated workspace and protocol
 
@@ -86,3 +86,8 @@ The T4 study is complete. See [the latest GitHub milestone](#14--github-release-
 - Ran `python scripts/build_notebook.py --check` and `python scripts/verify_study.py --archive "$FULL_ARCHIVE" --data "$CIFAR_CACHE"`. The source and evidence digests, 21 model records and nine timing probes matched. Ran `python -m pytest -q` on the reviewed copy. All 29 tests passed in 64.60 seconds with 14 upstream deprecation warnings. CPU checks only.
 - Checked all 67 local Markdown links, `python -m pip check`, `python -m ruff check src scripts tests pages app.py` and `git diff --check`. All passed. The release contains 69 tracked files.
 - The authenticated integration returned HTTP 403 when changing repository visibility. GitHub still reported public access and no refs. No files were uploaded. The owner must change visibility before the first push. See [the guarded upload command](RESUME_TASK.md#private-upload).
+
+## 15 · Private repository access and restore test
+
+- The owner reported changing visibility to private. The GitHub API returned HTTP 404 for the repository, and `git ls-remote origin` returned HTTP 403. The connector uses selected repository access and did not list the repository ID. The owner must grant the connector access to this repository before the private state can be verified. No files were pushed.
+- Checked `sha256sum -c SHA256SUMS` and restored the `bec39de` bundle into a fresh directory. Ran `git fsck --strict`, `python scripts/build_notebook.py --check` and `python -m pytest -q` using the existing Python environment. All 29 tests passed in 66.27 seconds with 14 upstream deprecation warnings. The restored tree stayed clean. No GPU usage.
