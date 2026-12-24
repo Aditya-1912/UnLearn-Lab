@@ -4,6 +4,8 @@
 
 [Two-page PDF](output/pdf/UnlearnLab-Study.pdf) · [Research report](docs/REPORT.md) · [Per-seed results](results/full/AUDIT.md) · [Interview preparation](docs/INTERVIEW.md) · [Résumé bullets](results/full/CLAIMS.md)
 
+**[Download the project](downloads/UnlearnLab-Project.zip)** · [Study pack](downloads/UnlearnLab-Study-Pack.zip) · [Results ZIP](downloads/UnlearnLab-Results.zip) · [Original Colab export](downloads/UnlearnLab-full-deb03603b721.zip) · [All downloads and checksums](downloads/README.md)
+
 **SISA replay matched fresh SISA exactly across all three seeds.** Every first slice was affected, so both repeated the same training work. Replay took 47.25 s versus 47.21 s for a fresh ensemble. Single-model RETRAIN took 69.38 s and achieved 82.11% test accuracy, 22.23 percentage points above replay. Both membership controls were too weak to support a positive privacy verdict.
 
 <!-- BEGIN VERIFIED STUDY -->

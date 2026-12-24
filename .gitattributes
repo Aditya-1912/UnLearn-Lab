@@ -1,0 +1,7 @@
+# Keep exported bytes stable across checkouts, including Windows.
+downloads/*.zip binary
+downloads/*.sha256 -text
+downloads/SHA256SUMS text eol=lf
+results/** -text
+*.png binary
+*.pdf binary

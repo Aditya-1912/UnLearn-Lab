@@ -49,7 +49,7 @@ Ran on Linux x86-64 with Python 3.12.14, torch 2.8.0+cpu, torchvision 0.23.0+cpu
 
 ## Returned GPU evidence
 
-The original ZIP SHA-256 was `0082f115efc2b88a3577e56d2b38cb05d0489ef080ed8afc54b50a7014a15eac`. The [provenance file](../results/full/provenance.json) records all three run IDs and the SHA-256 of the uncompressed evidence. The [private backup tag](https://github.com/Aditya-1912/UnLearn-Lab/tree/backup-297965fa) preserves the original ZIP, including its export journal and a separate checksum. Local working logs and checkpoints stay outside the project tree. Reproduction uses the frozen source, config and plan. Post-run changes covered the local importer, validation, app and presentation.
+The original ZIP SHA-256 was `0082f115efc2b88a3577e56d2b38cb05d0489ef080ed8afc54b50a7014a15eac`. The [provenance file](../results/full/provenance.json) records all three run IDs and the SHA-256 of the uncompressed evidence. The [private backup tag](https://github.com/Aditya-1912/UnLearn-Lab/tree/backup-297965fa) preserves the original ZIP, including its export journal and a separate checksum. The [download library](../downloads/README.md) includes the same T4 archive and the accepted synthetic export. Local working logs and checkpoints stay outside Git. Reproduction uses the frozen source, config and plan. Post-run changes covered the local importer, validation, app and presentation.
 
 | Seed | Run ID | Training and audit time |
 |---|---|---:|

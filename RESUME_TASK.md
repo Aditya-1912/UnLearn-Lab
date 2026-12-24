@@ -6,6 +6,8 @@ The full T4 study is complete. The [PDF](output/pdf/UnlearnLab-Study.pdf), [rese
 
 [Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) is private. The default branch is `dev`. The initial push preserved the original 15 commits. A fresh GitHub clone matched all 69 files in that initial upload. The [private release](https://github.com/Aditya-1912/UnLearn-Lab/releases/tag/backup-297965fa) preserves the original source backup, T4 ZIP and checksum. The Cloud checkout in `/workspace/UnlearnLab` tracks `origin/dev`.
 
+The [download library](downloads/README.md) includes the accepted T4 and CPU exports, original checksum files and three convenience packages. For the current source and history, use the tracked branch.
+
 ## Continue development
 
 In the existing checkout, run `git status -sb` and `git fetch origin` to check for updates. To start in a new directory with an authorized GitHub account, run

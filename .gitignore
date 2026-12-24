@@ -21,3 +21,10 @@ runs/
 credentials.json
 service-account*.json
 .DS_Store
+
+# Only these reviewed archives belong in the downloads directory.
+!/downloads/UnlearnLab-Project.zip
+!/downloads/UnlearnLab-Results.zip
+!/downloads/UnlearnLab-Study-Pack.zip
+!/downloads/UnlearnLab-full-deb03603b721.zip
+!/downloads/UnlearnLab-smoke-f254fe1f4519.zip
