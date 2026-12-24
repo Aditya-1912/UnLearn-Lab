@@ -36,6 +36,10 @@ flowchart LR
 
 ## Explore the saved study
 
+[Browse all six dashboard views](docs/dashboard/README.md) · [Full experiment files](results/full/) · [Synthetic software checks](results/smoke/)
+
+[![UnlearnLab dashboard showing the verified three-seed study](docs/dashboard/home.png)](docs/dashboard/README.md)
+
 The dashboard reads the validated T4 export. You can explore it on a CPU without downloading CIFAR-10. With Python 3.12 on Linux or macOS and an account with access to the private repository, run
 
 ```bash
@@ -52,6 +56,8 @@ For a quick review, open the [comparison chart](results/full/comparison.png), [R
 ## Reproduce the study
 
 Download [UnlearnLab_Complete.ipynb](notebooks/UnlearnLab_Complete.ipynb) and upload it to [Colab](https://colab.research.google.com/) with **File → Upload notebook**. No repository access is needed by Colab. Choose **Runtime → Change runtime type → T4 GPU** or another available free GPU. Leave the profile on **full**, choose **Runtime → Run all** and authorize Drive. Follow the [handoff guide](docs/COLAB.md) to resume and import. The notebook embeds the study source.
+
+For a recorded software check, open the [executed CPU notebook](notebooks/UnlearnLab_Smoke_Executed.ipynb). It used synthetic data. The GPU warning describes that CPU session only. The [three-seed T4 results](results/full/AUDIT.md) come from the separate Colab export.
 
 ## Reproduce locally
 

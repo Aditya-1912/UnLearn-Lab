@@ -10,7 +10,7 @@
 | P0 experiments | Complete | Three paired evaluation seeds, 21 model records, nine probes and all 126 score comparisons validated |
 | Reporting | Full evidence verified | [Audit](../results/full/AUDIT.md), [metrics](../results/full/metrics.csv), [probes](../results/full/probes.csv), [stages](../results/full/stages.csv) and [brief](../output/pdf/UnlearnLab-Study.pdf) |
 | Deployment | Local only | Six pages checked in Chromium and AppTest. Community Cloud publication left to the owner |
-| Repository | [Private GitHub repository](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) | Fresh clone matched all 69 files and the full original history. [Development and offline recovery instructions](../RESUME_TASK.md) |
+| Repository | [Private GitHub repository](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) | The initial clone matched the 69 files in the original release. The [audit log](../PROJECT_PROGRESS.md) records subsequent checks. [Development and offline recovery instructions](../RESUME_TASK.md) |
 
 ## Commands and observations
 
@@ -28,7 +28,7 @@ Ran on Linux x86-64 with Python 3.12.14, torch 2.8.0+cpu, torchvision 0.23.0+cpu
 | `python scripts/ingest_results.py "$FULL_ARCHIVE" --sha256 "$EXPECTED_SHA"` | Full archive and separately supplied checksum accepted. Gzip snapshot reproduces the exact original evidence bytes |
 | `python scripts/verify_study.py --archive "$FULL_ARCHIVE"` | Matched official data, 21 CSV model rows, nine probes, calibration separation and replay counts. Compared fields by name after sorted JSON changed column order |
 | `python scripts/build_notebook.py --check` | Exact allowlisted source bundle verified |
-| `python scripts/check_notebook.py` | Executed smoke in a temporary kernel working directory. Local executed copy in `runs/notebook-smoke.ipynb` |
+| `python scripts/check_notebook.py` | Executed smoke in a temporary kernel working directory. [Executed smoke copy](../notebooks/UnlearnLab_Smoke_Executed.ipynb) with the temporary directory name removed from output |
 | `python -m pytest tests/test_app.py -q` | All six views, unavailable state, timing-only request and method switches passed |
 | `python -m streamlit run app.py --server.headless=true --server.port=8502 --server.address=127.0.0.1` | Health endpoint ok. Headless Chromium visited every view against the release import without a Streamlit exception. Development server stopped |
 | `git fsck --strict` and `python scripts/backup.py --dest ../scratch/preflight` | Local history passed integrity checks. Preflight clone, complete revision set, source bytes and embedded bundle matched |
@@ -49,7 +49,7 @@ Ran on Linux x86-64 with Python 3.12.14, torch 2.8.0+cpu, torchvision 0.23.0+cpu
 
 ## Returned GPU evidence
 
-The original ZIP SHA-256 was `0082f115efc2b88a3577e56d2b38cb05d0489ef080ed8afc54b50a7014a15eac`. The [provenance file](../results/full/provenance.json) records all three run IDs and the SHA-256 of the uncompressed evidence. The original archive and private journal stay outside Git. Reproduction uses the frozen source, config and plan. Post-run changes covered the local importer, validation, app and presentation.
+The original ZIP SHA-256 was `0082f115efc2b88a3577e56d2b38cb05d0489ef080ed8afc54b50a7014a15eac`. The [provenance file](../results/full/provenance.json) records all three run IDs and the SHA-256 of the uncompressed evidence. The [private backup tag](https://github.com/Aditya-1912/UnLearn-Lab/tree/backup-297965fa) preserves the original ZIP, including its export journal and a separate checksum. Local working logs and checkpoints stay outside the project tree. Reproduction uses the frozen source, config and plan. Post-run changes covered the local importer, validation, app and presentation.
 
 | Seed | Run ID | Training and audit time |
 |---|---|---:|

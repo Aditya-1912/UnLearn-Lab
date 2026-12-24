@@ -4,7 +4,7 @@ The full T4 study is complete. The [PDF](output/pdf/UnlearnLab-Study.pdf), [rese
 
 ## Private repository
 
-[Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) is private. The default branch is `dev`. The initial push preserved the original 15 commits. A fresh GitHub clone matched all 69 files byte for byte. The Cloud checkout in `/workspace/UnlearnLab` tracks `origin/dev`.
+[Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev) is private. The default branch is `dev`. The initial push preserved the original 15 commits. A fresh GitHub clone matched all 69 files in that initial upload. The [private release](https://github.com/Aditya-1912/UnLearn-Lab/releases/tag/backup-297965fa) preserves the original source backup, T4 ZIP and checksum. The Cloud checkout in `/workspace/UnlearnLab` tracks `origin/dev`.
 
 ## Continue development
 

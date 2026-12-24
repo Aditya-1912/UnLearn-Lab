@@ -1,6 +1,6 @@
 # UnlearnLab progress
 
-The T4 study is complete. See [the latest GitHub milestone](#16--verified-private-github-upload) and [recovery instructions](RESUME_TASK.md). Earlier entries record the state at each milestone.
+The T4 study is complete. See [the latest GitHub milestone](#17--repository-and-evidence-audit) and [recovery instructions](RESUME_TASK.md). Earlier entries record the state at each milestone.
 
 ## 01 · Isolated workspace and protocol
 
@@ -97,3 +97,10 @@ The T4 study is complete. See [the latest GitHub milestone](#16--verified-privat
 - The owner granted the connector access to [Aditya-1912/UnLearn-Lab](https://github.com/Aditya-1912/UnLearn-Lab/tree/dev). Verified the owner, repository ID, private visibility, write access and empty remote before running `git push -u origin dev`. GitHub set `dev` as the default branch.
 - Cloned the remote into a fresh directory, ran `git fsck --strict` and compared the commit list, Git tree and file bytes with the original checkout. All 15 commits through [`20bcc31`](https://github.com/Aditya-1912/UnLearn-Lab/commit/20bcc31a82895d8496a649c7f0b3f6aaf7065375) and all 69 files matched. Verified private visibility again. No GPU work or deployment was needed.
 - Updated the [resume guide](RESUME_TASK.md) for ongoing development and offline recovery. The project includes the study source, notebook, dashboard, PDF, reports, interview preparation, résumé bullets, validated results and tests. Local credentials, datasets, checkpoints and raw run archives remain outside Git.
+
+## 17 · Repository and evidence audit
+
+- Compared a fresh GitHub mirror with the original checkout. GitHub listed one branch, `dev`, at `297965f`, plus the separate `backup-297965fa` tag. The original 16 development commits and all 69 files matched. The three tagged files matched the original project ZIP, full experiment ZIP and checksum. Verified the source snapshot and embedded bundle.
+- Rechecked both accepted exports with the project's validator. The evidence bytes, source digests, run IDs and independent checksums agreed. Re-imported both profiles outside the checkout. All four plots, both metrics tables, both probe tables and both provenance files matched the checked-in versions byte for byte. The importer renders plots from the recorded evidence.
+- Ran `python scripts/verify_study.py --archive "$FULL_ARCHIVE"` against the official CIFAR-10 cache. All 21 model rows, nine probes, calibration groups and replay counts agreed. No GPU retraining or replacement of experimental results.
+- Ran `python scripts/build_notebook.py --check`, `python -m pip check`, Ruff and the full test suite. All 29 tests passed with 14 upstream deprecation warnings. Checked [six Streamlit views](docs/dashboard/README.md) locally in Chromium against the full study. Added the [recorded CPU notebook](notebooks/UnlearnLab_Smoke_Executed.ipynb) after replacing its temporary output directory with a placeholder. The notebook used synthetic inputs in an independent software check.
